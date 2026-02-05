@@ -1,0 +1,42 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String          @id @default(cuid())
+  robloxUserId   String          @unique
+  robloxName     String
+  avatarUrl      String?
+  defaultThresholdPlayers Int    @default(10)
+  createdAt      DateTime        @default(now())
+  watchlistItems WatchlistItem[]
+  notifications  Notification[]
+}
+
+model WatchlistItem {
+  id               String         @id @default(cuid())
+  userId           String
+  universeId       String
+  placeId          String?
+  nickname         String?
+  thresholdPlayers Int
+  createdAt        DateTime       @default(now())
+  user             User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, universeId])
+}
+
+model Notification {
+  id         String   @id @default(cuid())
+  userId     String
+  universeId String
+  message    String
+  readAt     DateTime?
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
